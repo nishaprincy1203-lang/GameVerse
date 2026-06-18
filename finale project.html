@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<!-- saved from url=(0052)file:///C:/Users/Admin/Documents/GAME%20HUB%202.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Hub — 5 Games</title>
+<style>
+  :root{
+    --brand:#0077ff; --bg1:#e6f7ff; --bg2:#f9fbff; --card:#fff; --ink:#123;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,Arial,sans-serif; color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1),var(--bg2));
+    -webkit-tap-highlight-color:transparent;
+  }
+  header{ padding:14px; text-align:center; font-weight:800; position:sticky; top:0; background:rgba(255,255,255,0.75); z-index:40 }
+  main{ max-width:980px; margin:12px auto; padding:12px; }
+  .menu-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
+  .card{ background:var(--card); border-radius:12px; padding:18px; text-align:center; box-shadow:0 10px 28px rgba(0,0,0,0.06); cursor:pointer; }
+  .card h3{ margin:8px 0; }
+  .hidden{ display:none !important; }
+  button{ padding:10px 14px; border-radius:10px; border:1px solid #d6e9ff; background:#fff; font-weight:700; }
+  .primary{ background:var(--brand); color:#fff; border-color:var(--brand); }
+
+  /* small HUD style used by several games */
+  .hud{ display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin:8px 0; }
+  .pill{ background:#fff; padding:8px 10px; border-radius:999px; border:1px solid #e6f0ff; font-weight:800; }
+
+  /* ---------- Goat Water Fire ---------- */
+  #gwf-root .choices{ display:flex; justify-content:center; gap:12px; margin:12px 0; flex-wrap:wrap; }
+  #gwf-root .choice img{ width:96px; height:96px; border-radius:12px; display:block; }
+  #gwf-finalScreen{ display:none; text-align:center; padding:20px; background:rgba(255,255,255,0.95); border-radius:12px; max-width:540px; margin:12px auto; }
+  #gwf-finalScreen h1{ font-size:36px; margin:6px 0; }
+  #gwf-fireworks{ position:fixed; inset:0; pointer-events:none; z-index:50; }
+
+  /* ---------- Tic Tac Toe ---------- */
+  #ttt-root{ padding-bottom:40px; }
+  #ttt-board{ display:grid; grid-template-columns:repeat(3,92px); grid-auto-rows:92px; gap:8px; justify-content:center; margin:16px auto; position:relative; }
+  .ttt-cell{ width:100%; height:100%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:46px; border-radius:12px; border:2px solid #d8eaff; cursor:pointer; user-select:none; }
+  #ttt-line{ position:absolute; height:6px; background:#ff3b30; width:0; transform-origin:left center; border-radius:4px; display:none; pointer-events:none; }
+
+  @media (max-width:480px){
+    #ttt-board{ grid-template-columns:repeat(3,72px); grid-auto-rows:72px; gap:6px; }
+    .ttt-cell{ font-size:36px }
+  }
+
+  /* ---------- Falling Words ---------- */
+  #fw-root .stage-wrap{ position:relative; min-height:360px; border-radius:12px; overflow:hidden; border:2px solid #e6f0ff; background:linear-gradient(180deg,#fff,#f8fdff); }
+  #fw-stage{ position:relative; width:100%; height:420px; overflow:hidden; }
+  .fw-letter, .fw-item{ position:absolute; top:-72px; width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; cursor:pointer; user-select:none; background:#fff; border:2px solid #d0e8ff; box-shadow:0 6px 12px rgba(0,0,0,0.08); }
+  .fw-letter.good{ outline:3px solid #2ecc71; background:#f6fff6 } .fw-letter.bad{ outline:3px solid #ff3b30; background:#fff1f0; }
+  .fw-overlay{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); z-index:20 }
+  .fw-card{ background:#fff; padding:16px; border-radius:12px; text-align:center; width:90%; max-width:420px; }
+
+  /* ---------- Animal Match ---------- */
+  #animal-root #play-area{ width:100%; max-width:360px; height:60vh; margin:auto; border:3px solid var(--brand); border-radius:12px; background:#fff; display:flex; flex-wrap:wrap; justify-content:center; align-content:flex-start; gap:6px; padding:8px; overflow-y:auto; }
+  .animal{ width:60px; height:60px; display:flex; align-items:center; justify-content:center; font-size:30px; background:#e6f0ff; border:1px solid var(--brand); border-radius:10px; cursor:pointer; user-select:none; transition:transform .12s; }
+  .animal.selected{ background:#bfefff; transform:scale(1.06); }
+  .animal.wrong{ background:#ffcdcd !important; }
+
+  /* ---------- Memory Game (new) ---------- */
+  #memory-root { padding-bottom:40px; }
+  #memory-root h2 { text-align:center; color:var(--brand); }
+  #mem-gameBoard{
+    display:grid; grid-gap:10px; justify-content:center; margin-bottom:20px;
+  }
+  .mem-card {
+    width:70px; height:100px; background-color: #0077ff; color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:36px; border-radius:10px; cursor:pointer; user-select:none; transition:transform .3s;
+  }
+  .mem-card.flipped { background:#fff; color:var(--brand); transform:rotateY(180deg); }
+  #mem-fireworks{ position:fixed; inset:0; pointer-events:none; z-index:60; display:none; }
+
+  /* small utilities */
+  .center{ text-align:center }
+  .controls{ display:flex; gap:8px; justify-content:center; margin-top:8px; flex-wrap:wrap }
+
+  /* back button style */
+  .back-btn{ position:fixed; left:12px; top:12px; z-index:80; padding:8px 12px; border-radius:10px; background:#fff; border:1px solid #e6f0ff; }
+</style>
+</head>
+<body>
+<header>🎮 Game Hub — 5 Games</header>
+<main>
+
+  <!-- MAIN MENU -->
+  <section id="menu" class="active center">
+    <div class="menu-grid">
+      <div class="card" id="card-gwf"><h3>🐐 Goat – Water Drop – Fire</h3><div class="small">Quick rounds — timer based</div></div>
+      <div class="card" id="card-ttt"><h3>❌⭕ Tic-Tac-Toe</h3><div class="small">Strike line on win</div></div>
+      <div class="card" id="card-fw"><h3>🔤 Falling Words</h3><div class="small">Catch letters — levels</div></div>
+      <div class="card" id="card-animal"><h3>🐾 Match the Animals</h3><div class="small">Flip &amp; match pairs</div></div>
+      <div class="card" id="card-memory"><h3>🃏 Memory Card Game</h3><div class="small">Find matching pairs</div></div>
+    </div>
+  </section>
+
+  <!-- ===== GOAT WATER FIRE ===== -->
+  <section id="gwf-root" class="hidden">
+    <button class="back-btn" onclick="toMenu()">⬅ Back to Menu</button>
+    <h2 class="center">🐐 Goat – Water Drop – Fire</h2>
+
+    <div class="controls center">
+      <label class="pill">Level:
+        <select id="gwf-level">
+          <option value="easy">Easy (20s)</option>
+          <option value="medium">Medium (15s)</option>
+          <option value="hard">Hard (10s)</option>
+        </select>
+      </label>
+      <div class="pill">⏱ <span id="gwf-timer">Time Left: 20s</span></div>
+    </div>
+
+    <div class="choices" id="gwf-choices">
+      <div class="choice" onclick="gwfPlay(&#39;goat&#39;)">
+        <img src="https://img.icons8.com/color/96/goat.png" alt="Goat"><div>Goat</div>
+      </div>
+      <div class="choice" onclick="gwfPlay(&#39;water&#39;)">
+        <img src="https://img.icons8.com/color/96/water.png" alt="Water"><div>Water</div>
+      </div>
+      <div class="choice" onclick="gwfPlay(&#39;fire&#39;)">
+        <img src="https://img.icons8.com/color/96/fire-element.png" alt="Fire"><div>Fire</div>
+      </div>
+    </div>
+
+    <div class="hud center">
+      <div class="pill" id="gwf-scoreboard">Your Score: 0 | Computer Score: 0</div>
+      <button id="gwf-back" onclick="toMenu()">Back to Menu</button>
+    </div>
+
+    <!-- final scoreboard screen (separate) -->
+    <div id="gwf-finalScreen" class="hidden">
+      <h1 id="gwf-finalMsg">🎉 YOU WIN!</h1>
+      <p id="gwf-finalScores">Your Score: 0 | Computer Score: 0</p>
+      <div class="controls center">
+        <button onclick="gwfRestart()" class="primary">Play Again</button>
+        <button onclick="toMenu()">Back to Menu</button>
+      </div>
+    </div>
+
+    <canvas id="gwf-fireworks"></canvas>
+  </section>
+
+  <!-- ===== TIC TAC TOE ===== -->
+  <section id="ttt-root" class="hidden">
+    <button class="back-btn" onclick="toMenu()">⬅ Back to Menu</button>
+    <h2 class="center">❌⭕ Tic Tac Toe</h2>
+    <div class="controls center">
+      <button onclick="tttSetLevel(&#39;easy&#39;)" class="primary">Easy</button>
+      <button onclick="tttSetLevel(&#39;medium&#39;)">Medium</button>
+      <button onclick="tttSetLevel(&#39;hard&#39;)">Hard</button>
+    </div>
+
+    <div id="ttt-board" aria-label="Tic Tac Toe board">
+      <div class="ttt-cell" data-index="0"></div>
+      <div class="ttt-cell" data-index="1"></div>
+      <div class="ttt-cell" data-index="2"></div>
+      <div class="ttt-cell" data-index="3"></div>
+      <div class="ttt-cell" data-index="4"></div>
+      <div class="ttt-cell" data-index="5"></div>
+      <div class="ttt-cell" data-index="6"></div>
+      <div class="ttt-cell" data-index="7"></div>
+      <div class="ttt-cell" data-index="8"></div>
+      <div id="ttt-line" style="display: none;"></div>
+    </div>
+
+    <div class="hud center">
+      <div class="pill" id="ttt-result">Level: easy</div>
+      <div class="controls"><button onclick="tttRestart()">Restart</button><button onclick="toMenu()">Back to Menu</button></div>
+    </div>
+  </section>
+
+  <!-- ===== FALLING WORDS ===== -->
+  <section id="fw-root" class="hidden">
+    <button class="back-btn" onclick="toMenu()">⬅ Back to Menu</button>
+    <h2 class="center">🔤 Falling Words — Pro</h2>
+    <div class="controls-row center controls">
+      <label class="pill">Level:
+        <select id="fw-level">
+          <option value="easy">Easy (3–4)</option>
+          <option value="medium">Medium (5–6)</option>
+          <option value="hard">Hard (7–9)</option>
+        </select>
+      </label>
+      <button id="fw-start" class="primary">Start</button>
+      <button id="fw-pause" disabled="">Pause</button>
+      <button id="fw-restart" disabled="">Restart</button>
+      <button onclick="toMenu()">Back to Menu</button>
+    </div>
+
+    <div class="hud center">
+      <div class="pill">Target: <span id="fw-target">-</span></div>
+      <div class="pill">Progress: <span id="fw-progress"></span></div>
+      <div class="pill">Lives: <span id="fw-lives">❤️ ❤️ ❤️</span></div>
+      <div class="pill">Time: <span id="fw-timer">--</span></div>
+      <div class="pill">Score: <span id="fw-score">0</span></div>
+      <div class="pill">Streak: <span id="fw-streak">x1</span></div>
+    </div>
+
+    <div class="stage-wrap">
+      <div id="fw-stage"></div>
+      <div class="fw-overlay" id="fw-overlay" style="display: none;">
+        <div class="fw-card">
+          <h2 id="fw-endTitle">Game Over</h2>
+          <p id="fw-endSubtitle" class="big">Better luck next time!</p>
+          <p id="fw-endDetails"></p>
+          <div class="controls center">
+            <button id="fw-again" class="primary">Play Again</button>
+            <button id="fw-close">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ANIMAL MATCH ===== -->
+  <section id="animal-root" class="hidden">
+    <button class="back-btn" onclick="toMenu()">⬅ Back to Menu</button>
+    <h2 class="center">🐾 Animal Match Game</h2>
+    <div id="hud" class="center">
+      Difficulty: <span id="diff">-</span>
+      &nbsp; • &nbsp; ⏳ Time: <span id="a-time">90</span>s
+      &nbsp; • &nbsp; ❤️ Lives: <span id="a-lives">3</span>
+      &nbsp; • &nbsp; ⭐ Score: <span id="a-score">0</span>
+    </div>
+
+    <div id="play-area"></div>
+
+    <div class="controls center" style="margin-top:10px">
+      <button id="a-restart">Restart</button>
+      <button onclick="toMenu()">Back to Menu</button>
+    </div>
+
+    <div id="a-overlay" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.75);z-index:80;color:#fff">
+      <div style="text-align:center">
+        <div id="a-overlay-text" style="font-size:20px;margin-bottom:12px"></div>
+        <div>
+          <button id="a-choose-easy">Easy</button>
+          <button id="a-choose-medium">Medium</button>
+          <button id="a-choose-hard">Hard</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MEMORY CARD GAME (NEW) ===== -->
+  <section id="memory-root" class="hidden">
+    <button class="back-btn" onclick="toMenu()">⬅ Back to Menu</button>
+    <h2 class="center">🃏 Memory Card Game</h2>
+    <div class="hud center">
+      <div class="pill">Level: <span id="mem-level">1</span></div>
+      <div class="pill">Pairs Found: <span id="mem-score">0</span></div>
+    </div>
+    <div id="mem-gameBoard"></div>
+    <div class="winner center" id="mem-result"></div>
+    <canvas id="mem-fireworks"></canvas>
+  </section>
+
+</main>
+
+<script>
+/* -------------------- Navigation -------------------- */
+const MENU = document.getElementById('menu');
+const GW = document.getElementById('gwf-root');
+const TT = document.getElementById('ttt-root');
+const FW = document.getElementById('fw-root');
+const AN = document.getElementById('animal-root');
+const MEM = document.getElementById('memory-root');
+
+document.getElementById('card-gwf').addEventListener('click', ()=>openGame(GW));
+document.getElementById('card-ttt').addEventListener('click', ()=>openGame(TT));
+document.getElementById('card-fw').addEventListener('click', ()=>openGame(FW));
+document.getElementById('card-animal').addEventListener('click', ()=>openGame(AN));
+document.getElementById('card-memory').addEventListener('click', ()=>openGame(MEM));
+
+function openGame(section){
+  // hide all
+  document.querySelectorAll('main > section, main > #menu').forEach(el=>{
+    el.classList.add('hidden');
+    el.classList.remove('active');
+  });
+  section.classList.remove('hidden');
+  section.classList.add('active');
+  // game-specific init
+  if(section===GW) initGWF();
+  if(section===TT) initTTT();
+  if(section===FW) initFW();
+  if(section===AN) chooseADifficulty();
+  if(section===MEM) initMemory();
+}
+
+function toMenu(){
+  // stop everything that might be running
+  stopGWF(); stopFireworks();
+  stopTTT(); stopFWLoop(); stopAnimal(); stopMemory();
+  document.querySelectorAll('main > section, main > #menu').forEach(el=>{
+    el.classList.add('hidden'); el.classList.remove('active');
+  });
+  MENU.classList.remove('hidden'); MENU.classList.add('active');
+}
+
+/* ===================== GOAT WATER FIRE ===================== */
+/* (original code preserved, no changes) */
+let gwfState = null;
+const gwfTimerEl = document.getElementById('gwf-timer');
+const gwfScoreboardEl = document.getElementById('gwf-scoreboard');
+const gwfFinalScreen = document.getElementById('gwf-finalScreen');
+const gwfFinalMsg = document.getElementById('gwf-finalMsg');
+const gwfFinalScores = document.getElementById('gwf-finalScores');
+const gwfChoices = document.getElementById('gwf-choices');
+const gwfCanvas = document.getElementById('gwf-fireworks');
+
+function initGWF(){
+  gwfFinalScreen.style.display='none';
+  gwfChoices.style.display='flex';
+  document.getElementById('gwf-level').value = document.getElementById('gwf-level').value || 'easy';
+  gwfState = { user:0, comp:0, running:true, timerId:null, timeLeft:20 };
+  const lvl = document.getElementById('gwf-level').value;
+  gwfState.timeLeft = lvl==='easy'?20: lvl==='medium'?15:10;
+  gwfTimerEl.textContent = `Time Left: ${gwfState.timeLeft}s`;
+  gwfScoreboardEl.textContent = `Your Score: ${gwfState.user} | Computer Score: ${gwfState.comp}`;
+
+  if(gwfState.timerId) clearInterval(gwfState.timerId);
+  gwfState.timerId = setInterval(()=>{
+    if(!gwfState.running) return;
+    gwfState.timeLeft--;
+    gwfTimerEl.textContent = `Time Left: ${gwfState.timeLeft}s`;
+    if(gwfState.timeLeft<=0) endGWF();
+  },1000);
+
+  drawFireworksInit();
+}
+
+function gwfPlay(choice){
+  if(!gwfState || !gwfState.running) return;
+  const options=['goat','water','fire'];
+  const comp = options[Math.floor(Math.random()*3)];
+  if(choice===comp){ /* tie */ }
+  else if((choice==='goat'&&comp==='water')||(choice==='water'&&comp==='fire')||(choice==='fire'&&comp==='goat')) gwfState.user++;
+  else gwfState.comp++;
+  gwfScoreboardEl.textContent = `Your Score: ${gwfState.user} | Computer Score: ${gwfState.comp}`;
+}
+
+function endGWF(){
+  if(!gwfState) return;
+  gwfState.running=false;
+  clearInterval(gwfState.timerId);
+  gwfChoices.style.display='none';
+  gwfFinalScreen.style.display='block';
+  gwfFinalScores.textContent = `Your Score: ${gwfState.user} | Computer Score: ${gwfState.comp}`;
+  if(gwfState.user > gwfState.comp){
+    gwfFinalMsg.textContent = '🎉 YOU WIN! 🎉';
+    startFireworks();
+  } else if(gwfState.comp > gwfState.user){
+    gwfFinalMsg.textContent = '💻 COMPUTER WINS!';
+  } else {
+    gwfFinalMsg.textContent = "🤝 IT'S A TIE!";
+  }
+}
+
+function gwfRestart(){
+  stopFireworks();
+  initGWF();
+}
+
+function stopGWF(){
+  if(!gwfState) return;
+  if(gwfState.timerId) clearInterval(gwfState.timerId);
+  gwfState = null;
+  gwfFinalScreen.style.display='none';
+  gwfChoices.style.display='flex';
+  gwfTimerEl.textContent='--';
+}
+
+/* Fireworks (GWF) */
+const gctx = gwfCanvas.getContext ? gwfCanvas.getContext('2d') : null;
+let gParticles=[], gAnimId=null, gSpawnId=null;
+function drawFireworksInit(){
+  if(!gctx) return;
+  gwfCanvas.width = innerWidth; gwfCanvas.height = innerHeight;
+}
+function startFireworks(){
+  if(!gctx) return;
+  if(gSpawnId) return;
+  gwfCanvas.style.display='block';
+  gSpawnId = setInterval(()=> {
+    const centerX = Math.random()*gwfCanvas.width;
+    const centerY = Math.random()*gwfCanvas.height*0.5;
+    const hue = Math.random()*360;
+    for(let i=0;i<60;i++){
+      const angle = Math.random()*Math.PI*2;
+      const speed = 1 + Math.random()*5;
+      gParticles.push({ x:centerX, y:centerY, vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed, life:60 + Math.random()*40, color:`hsl(${hue + Math.random()*40},100%,50%)` });
+    }
+  }, 350);
+  function anim(){
+    gctx.clearRect(0,0,gwfCanvas.width,gwfCanvas.height);
+    for(let i=gParticles.length-1;i>=0;i--){
+      const p = gParticles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.life--;
+      gctx.fillStyle = p.color;
+      gctx.fillRect(p.x, p.y, 3, 3);
+      if(p.life<=0) gParticles.splice(i,1);
+    }
+    gAnimId = requestAnimationFrame(anim);
+  }
+  anim();
+}
+function stopFireworks(){
+  if(gSpawnId) { clearInterval(gSpawnId); gSpawnId=null; }
+  if(gAnimId) { cancelAnimationFrame(gAnimId); gAnimId=null; }
+  gParticles = [];
+  if(gctx) gctx.clearRect(0,0,gwfCanvas.width,gwfCanvas.height);
+  gwfCanvas.style.display='none';
+}
+
+/* ===================== TIC TAC TOE ===================== */
+let tState = null;
+const tCells = Array.from(document.querySelectorAll('.ttt-cell'));
+const tLine = document.getElementById('ttt-line');
+const tResultEl = document.getElementById('ttt-result');
+
+function initTTT(){
+  tCells.forEach(c=>c.textContent='');
+  tLine.style.display='none';
+  tResultEl.textContent = 'Level: easy';
+  tState = { board: Array(9).fill(''), player:'X', cpu:'O', over:false, level:'easy' };
+  tCells.forEach(cell=>{
+    cell.onclick = ()=> {
+      const i = +cell.dataset.index;
+      if(tState.over || tState.board[i]) return;
+      playerMove(i);
+    };
+  });
+}
+
+function tttSetLevel(lvl){
+  if(!tState) initTTT();
+  tState.level = lvl;
+  tResultEl.textContent = 'Level: ' + lvl;
+}
+
+function playerMove(i){
+  tState.board[i] = tState.player;
+  tCells[i].textContent = tState.player;
+  checkTTT();
+  if(!tState.over) setTimeout(cpuMove, 250);
+}
+
+function cpuMove(){
+  if(tState.over) return;
+  const lvl = tState.level || 'easy';
+  const empties = tState.board.map((v,i)=>v===""?i:null).filter(v=>v!==null);
+  let idx;
+  if(lvl==='easy') idx = empties[Math.floor(Math.random()*empties.length)];
+  else if(lvl==='medium') idx = blockOrRandom('X');
+  else idx = smartMove();
+  if(idx!==undefined){
+    tState.board[idx] = tState.cpu;
+    tCells[idx].textContent = tState.cpu;
+    checkTTT();
+  }
+}
+
+const WIN = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function checkTTT(){
+  for(const [a,b,c] of WIN){
+    if(tState.board[a] && tState.board[a]===tState.board[b] && tState.board[a]===tState.board[c]){
+      tState.over = true;
+      showTTTLine(a,c);
+      tResultEl.textContent = (tState.board[a]===tState.player) ? '🎉 You Win!' : '💻 Computer Wins!';
+      return;
+    }
+  }
+  if(!tState.board.includes('')){ tState.over = true; tResultEl.textContent = "🤝 It's a Tie!"; }
+}
+function blockOrRandom(att){
+  for(const [a,b,c] of WIN){
+    const line = [tState.board[a], tState.board[b], tState.board[c]];
+    if(line.filter(v=>v===att).length===2 && line.includes("")) return [a,b,c].find(i=>tState.board[i]==="");
+  }
+  const empties = tState.board.map((v,i)=>v===""?i:null).filter(v=>v!==null);
+  return empties[Math.floor(Math.random()*empties.length)];
+}
+function smartMove(){
+  for(const [a,b,c] of WIN){
+    const line = [tState.board[a], tState.board[b], tState.board[c]];
+    if(line.filter(v=>v===tState.cpu).length===2 && line.includes("")) return [a,b,c].find(i=>tState.board[i]==="");
+  }
+  return blockOrRandom('X');
+}
+function showTTTLine(a,c){
+  const r1 = tCells[a].getBoundingClientRect();
+  const r2 = tCells[c].getBoundingClientRect();
+  const rb = document.getElementById('ttt-board').getBoundingClientRect();
+  const x1 = r1.left + r1.width/2 - rb.left;
+  const y1 = r1.top + r1.height/2 - rb.top;
+  const x2 = r2.left + r2.width/2 - rb.left;
+  const y2 = r2.top + r2.height/2 - rb.top;
+  const len = Math.hypot(x2-x1, y2-y1);
+  const ang = Math.atan2(y2-y1, x2-x1) * 180/Math.PI;
+  tLine.style.width = len + "px";
+  tLine.style.top = y1 + "px";
+  tLine.style.left = x1 + "px";
+  tLine.style.transform = `rotate(${ang}deg)`;
+  tLine.style.display = 'block';
+}
+function tttRestart(){ initTTT(); tLine.style.display='none'; }
+
+/* ===================== FALLING WORDS ===================== */
+/* (original implementation preserved) */
+const FW_WORDS = [ "cat","tree","water","goat","fire","river","forest","planet","school","garden","yellow","purple","ocean",
+  "guitar","camera","banana","rocket","puzzle","dragon","castle","silver","winter","autumn","spring","cloud",
+  "island","window","flower","bridge","notebook","teacher","student","animal","energy","vector","matrix",
+  "family","friend","planetary","sunlight","rainbow","thunder","butterfly","elephant","storage","battery",
+  "victory","lantern","network","picture","treasure","umbrella","village","warrior","yesterday","zookeeper" ];
+
+const FW_LEVELS = {
+  easy:   { min:3,max:4,spawn:900,speed:80,time:35,nextProb:0.45,itemProb:0.08 },
+  medium: { min:5,max:6,spawn:650,speed:130,time:30,nextProb:0.5,itemProb:0.10 },
+  hard:   { min:7,max:9,spawn:430,speed:200,time:25,nextProb:0.55,itemProb:0.12 }
+};
+const FW_ITEM_MIX = { life:0.35, slow:0.35, bomb:0.30 };
+
+const fwStage = document.getElementById('fw-stage');
+const fwOverlay = document.getElementById('fw-overlay');
+const fwTarget = document.getElementById('fw-target');
+const fwProgress = document.getElementById('fw-progress');
+const fwLives = document.getElementById('fw-lives');
+const fwTimer = document.getElementById('fw-timer');
+const fwScore = document.getElementById('fw-score');
+const fwStreak = document.getElementById('fw-streak');
+const fwStartBtn = document.getElementById('fw-start');
+const fwPauseBtn = document.getElementById('fw-pause');
+const fwRestartBtn = document.getElementById('fw-restart');
+const fwAgainBtn = document.getElementById('fw-again');
+const fwCloseBtn = document.getElementById('fw-close');
+
+let fwState = null;
+
+function initFW(){
+  fwOverlay.style.display = 'none';
+  fwTarget.textContent = '-';
+  fwProgress.innerHTML = '';
+  fwLives.innerHTML = '❤️ ❤️ ❤️';
+  fwTimer.textContent = '--';
+  fwScore.textContent = '0';
+  fwStreak.textContent = 'x1';
+  stopFWLoop();
+}
+function startFW(){
+  const lvl = document.getElementById('fw-level').value;
+  const target = chooseFWWord(lvl);
+  fwState = {
+    running:true, paused:false, level:lvl,
+    target, neededIndex:0, lives:3, timeLeft:FW_LEVELS[lvl].time,
+    score: parseInt(fwScore.textContent,10) || 0, letters:[], lastStamp:performance.now(), spawnAcc:0, slowUntil:0, streak:0, multiplier:1
+  };
+  fwTarget.textContent = fwState.target.toUpperCase();
+  setFWProgress(0); setFWLives(3); fwTimer.textContent = fwState.timeLeft + 's'; fwStreak.textContent='x1';
+  fwStartBtn.disabled = true; fwPauseBtn.disabled = false; fwRestartBtn.disabled = false;
+  fwState.timerId = setInterval(()=>{
+    if(!fwState.running || fwState.paused) return;
+    fwState.timeLeft--; fwTimer.textContent = fwState.timeLeft + 's';
+    if(fwState.timeLeft <= 0) endFW(false, '⏳ Time up!');
+  },1000);
+  requestAnimationFrame(fwLoop);
+}
+function chooseFWWord(levelKey){
+  const L = FW_LEVELS[levelKey];
+  const filtered = FW_WORDS.filter(w=>w.length>=L.min && w.length<=L.max);
+  return filtered[Math.floor(Math.random()*filtered.length)];
+}
+function setFWLives(n){ fwLives.innerHTML = Array.from({length:3},(_,i)=> i<n ? '❤️ ' : '<span class="lost">❤️</span> ').join(''); }
+function setFWProgress(idx){ fwProgress.innerHTML = fwState.target.split('').map((ch,i)=>`<span class="${i<idx?'hit':''}">${i<idx?ch.toUpperCase():'&nbsp;'}</span>`).join(''); }
+
+function spawnFWEntity(){
+  if(!fwState) return;
+  const cfg = FW_LEVELS[fwState.level];
+  const stageRect = fwStage.getBoundingClientRect();
+  const isItem = Math.random() < cfg.itemProb;
+  if(isItem){
+    const r = Math.random(); let type='life';
+    if(r < FW_ITEM_MIX.life) type='life'; else if(r < FW_ITEM_MIX.life+FW_ITEM_MIX.slow) type='slow'; else type='bomb';
+    const el = document.createElement('div'); el.className = 'fw-item ' + type; el.textContent = type==='life'?'⭐': type==='slow'?'⏳':'💣';
+    const size = Math.max(44, Math.min(64, Math.random()*56)); el.style.width = size+'px'; el.style.height = size+'px';
+    const maxX = Math.max(0, stageRect.width - size - 6); el.style.left = Math.random()*maxX + 'px';
+    fwStage.appendChild(el);
+    const speed = cfg.speed * (0.9 + Math.random()*0.4);
+    el.addEventListener('click', (e)=>{
+      if(!fwState.running || fwState.paused) return; e.stopPropagation();
+      if(type==='life'){ if(fwState.lives<3) fwState.lives++; setFWLives(fwState.lives); el.remove(); }
+      else if(type==='slow'){ fwState.slowUntil = performance.now() + 6000; el.remove(); }
+      else { fwStage.classList.add('shake'); setTimeout(()=>fwStage.classList.remove('shake'),350); fwState.lives--; setFWLives(fwState.lives); el.remove(); if(fwState.lives<=0) endFW(false, '💥 Bombed out'); }
+    });
+    fwState.letters.push({ el, y:-size, baseSpeed:speed, isItem:true });
+    return;
+  }
+
+  const cfgNext = FW_LEVELS[fwState.level];
+  const char = Math.random() < cfgNext.nextProb ? fwState.target[fwState.neededIndex].toUpperCase() : String.fromCharCode(65 + Math.floor(Math.random()*26));
+  const el = document.createElement('div'); el.className = 'fw-letter'; el.textContent = char;
+  const size = Math.max(44, Math.min(64, Math.random()*56)); el.style.width = size+'px'; el.style.height = size+'px';
+  const maxX = Math.max(0, stageRect.width - size - 6); el.style.left = Math.random()*maxX + 'px';
+  fwStage.appendChild(el);
+  const speed = cfgNext.speed * (0.9 + Math.random()*0.4);
+  el.addEventListener('click', (e)=>{
+    if(!fwState.running || fwState.paused) return; e.stopPropagation();
+    const expected = fwState.target[fwState.neededIndex].toUpperCase();
+    if(char === expected){
+      fwState.streak++; fwState.multiplier = 1 + Math.floor(fwState.streak/3); fwStreak.textContent = 'x' + fwState.multiplier;
+      fwState.score += 10 * fwState.multiplier; fwScore.textContent = fwState.score;
+      el.classList.add('good'); fwState.neededIndex++; setFWProgress(fwState.neededIndex); setTimeout(()=>el.remove(),60);
+      if(fwState.neededIndex >= fwState.target.length) endFW(true, 'You finished the word!');
+    } else {
+      fwState.streak = 0; fwState.multiplier = 1; fwStreak.textContent='x1';
+      fwState.lives--; setFWLives(fwState.lives); el.classList.add('bad'); setTimeout(()=>el.remove(),80);
+      fwStage.classList.add('shake'); setTimeout(()=>fwStage.classList.remove('shake'),350);
+      if(fwState.lives<=0) endFW(false, '❌ Out of lives');
+    }
+  });
+  fwState.letters.push({ el, y:-size, baseSpeed:speed, isItem:false });
+}
+
+function fwLoop(ts){
+  if(!fwState?.running) return;
+  const dt = Math.min(40, ts - fwState.lastStamp); fwState.lastStamp = ts;
+  if(!fwState.paused){
+    fwState.spawnAcc += dt;
+    const baseInterval = FW_LEVELS[fwState.level].spawn;
+    const slowFactor = (ts < fwState.slowUntil) ? 1.6 : 1;
+    const interval = baseInterval * slowFactor;
+    while(fwState.spawnAcc > interval){ spawnFWEntity(); fwState.spawnAcc -= interval; }
+    const stageH = fwStage.clientHeight;
+    for(let i = fwState.letters.length-1; i>=0; i--){
+      const obj = fwState.letters[i];
+      const spd = obj.baseSpeed * ((ts < fwState.slowUntil) ? 0.5 : 1);
+      obj.y += (spd * dt/1000);
+      obj.el.style.top = obj.y + 'px';
+      if(obj.y > stageH + 80){ obj.el.remove(); fwState.letters.splice(i,1); }
+    }
+  }
+  requestAnimationFrame(fwLoop);
+}
+function endFW(won, reason){
+  if(!fwState?.running) return;
+  fwState.running=false; clearInterval(fwState.timerId);
+  fwState.letters.forEach(o=> o.el.remove()); fwState.letters=[];
+  if(won){ fwState.score += 10; fwState.score += Math.max(0, fwState.timeLeft) * 5; spawnFWConfetti(); }
+  fwScore.textContent = fwState.score;
+  document.getElementById('fw-endTitle').textContent = won ? '🎉 You Win!' : 'Game Over';
+  document.getElementById('fw-endSubtitle').textContent = won ? fwState.target.toUpperCase() : reason || 'Try again!';
+  document.getElementById('fw-endDetails').innerHTML = `Word: <b>${fwState.target.toUpperCase()}</b> • Time Left: <b>${Math.max(0,fwState.timeLeft)}s</b> • Score: <b>${fwState.score}</b>`;
+  fwOverlay.style.display='flex';
+  fwStartBtn.disabled = false; fwPauseBtn.disabled = true;
+}
+function spawnFWConfetti(){
+  const rect = fwStage.getBoundingClientRect();
+  for(let i=0;i<60;i++){
+    const c = document.createElement('div'); c.className='confetti'; c.style.left = (rect.width/2)+'px'; c.style.top = (rect.height/2)+'px';
+    c.style.position='absolute'; c.style.width='8px'; c.style.height='8px';
+    c.style.background = `hsl(${Math.random()*360},100%,50%)`; fwStage.appendChild(c);
+    const ang = Math.random()*Math.PI*2; const spd = 80+Math.random()*200; const start = performance.now(), life=600+Math.random()*700;
+    const vx=Math.cos(ang)*spd, vy=Math.sin(ang)*spd;
+    const anim = (t)=>{ const dt=t-start; if(dt>life){ c.remove(); return; } const tt=dt/1000; c.style.transform = `translate(${vx*tt}px, ${vy*tt + .5*260*tt*tt}px) rotate(${dt/5}deg)`; requestAnimationFrame(anim); };
+    requestAnimationFrame(anim);
+  }
+}
+function stopFWLoop(){
+  if(fwState?.timerId) clearInterval(fwState.timerId);
+  if(fwState?.letters) fwState.letters.forEach(o=>o.el.remove());
+  fwState = null; fwOverlay.style.display='none';
+  fwStartBtn.disabled = false; fwPauseBtn.disabled = true; fwRestartBtn.disabled = true;
+}
+
+/* FW UI bindings */
+fwStartBtn.addEventListener('click', ()=>{ if(!fwState) startFW(); else if(!fwState.running) startFW(); });
+fwPauseBtn.addEventListener('click', ()=>{ if(!fwState) return; fwState.paused = !fwState.paused; fwPauseBtn.textContent = fwState.paused ? 'Resume' : 'Pause'; });
+fwRestartBtn.addEventListener('click', ()=>{ stopFWLoop(); startFW(); });
+fwAgainBtn.addEventListener('click', ()=>{ fwOverlay.style.display='none'; stopFWLoop(); startFW(); });
+fwCloseBtn.addEventListener('click', ()=>{ fwOverlay.style.display='none'; fwStartBtn.disabled=false; });
+
+/* ===================== ANIMAL MATCH ===================== */
+const animals = ["🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼","🐨","🐯",
+                 "🦁","🐮","🐷","🐸","🐵","🐔","🐧","🐦","🐤","🐣",
+                 "🦆","🦅","🦉","🦇","🐺","🐗","🐴","🦄","🐝","🦋",
+                 "🐌","🐞","🐜","🦟","🦗","🐢","🐍","🦎","🐙","🦑",
+                 "🦀","🦞","🦐","🐠","🐟","🐡","🐬","🐳","🐋","🦈"];
+let aSelected = [], aScore=0, aLives=3, aTime=90, aTimerId=null, aPairs=6;
+const playArea = document.getElementById('play-area');
+const aOverlay = document.getElementById('a-overlay');
+const aOverlayText = document.getElementById('a-overlay-text');
+const aTimeEl = document.getElementById('a-time');
+const aLivesEl = document.getElementById('a-lives');
+const aScoreEl = document.getElementById('a-score');
+
+function chooseADifficulty(){
+  aOverlay.style.display='flex';
+  aOverlayText.innerHTML = "<div style='font-size:18px;margin-bottom:8px'>Choose difficulty</div>";
+}
+document.getElementById('a-choose-easy').onclick = ()=>startAnimal('Easy');
+document.getElementById('a-choose-medium').onclick = ()=>startAnimal('Medium');
+document.getElementById('a-choose-hard').onclick = ()=>startAnimal('Hard');
+
+function startAnimal(diff){
+  aOverlay.style.display='none';
+  document.getElementById('diff').textContent = diff;
+  aScore=0; aLives=3; aTime = diff==="Easy"?90: diff==="Medium"?70:50;
+  aPairs = diff==="Easy"?6: diff==="Medium"?10:15;
+  aScoreEl.textContent = aScore; aLivesEl.textContent = aLives; aTimeEl.textContent = aTime;
+  playArea.innerHTML = '';
+  clearInterval(aTimerId);
+  aTimerId = setInterval(()=>{
+    aTime--; aTimeEl.textContent = aTime;
+    if(aTime<=0) endAnimal('⏳ Time up!');
+  },1000);
+  const chosen = animals.slice(0,aPairs);
+  const all = shuffleArray([...chosen, ...chosen]);
+  renderAnimals(all);
+}
+
+function renderAnimals(list){
+  playArea.innerHTML = '';
+  list.forEach(a=>{
+    const div=document.createElement('div');
+    div.className='animal';
+    div.textContent=a;
+    div.dataset.animal=a;
+    div.onclick=()=>selectAnimal(div);
+    playArea.appendChild(div);
+  });
+}
+function selectAnimal(div){
+  if(div.classList.contains('selected') || div.classList.contains('removed')) return;
+  div.classList.add('selected');
+  aSelected.push(div);
+  if(aSelected.length===2){
+    const [A,B] = aSelected;
+    if(A.dataset.animal === B.dataset.animal){
+      setTimeout(()=>{
+        A.remove(); B.remove();
+        aScore++; aScoreEl.textContent = aScore;
+        aSelected = [];
+        if(playArea.querySelectorAll('.animal').length === 0){
+          endAnimal('🎉 You cleared it!');
+        }
+      },350);
+    } else {
+      aLives--; aLivesEl.textContent=aLives;
+      A.classList.add('wrong'); B.classList.add('wrong');
+      setTimeout(()=>{
+        A.classList.remove('selected','wrong');
+        B.classList.remove('selected','wrong');
+        aSelected=[];
+      },600);
+      if(aLives<=0) endAnimal('😢 Game Over!');
+    }
+  }
+}
+function shuffleArray(arr){ return arr.sort(()=>Math.random()-0.5); }
+function endAnimal(msg){
+  clearInterval(aTimerId);
+  aOverlay.style.display='flex';
+  aOverlayText.innerHTML = `${msg}<br>⭐ Final Score: ${aScore}<br><div style="margin-top:10px"><button onclick="startAnimal('Easy')">Play Easy</button> <button onclick="startAnimal('Medium')">Play Medium</button> <button onclick="startAnimal('Hard')">Play Hard</button></div>`;
+}
+function restartAnimal(){ startAnimal('Easy'); }
+document.getElementById('a-restart').addEventListener('click', ()=>chooseADifficulty());
+function stopAnimal(){ clearInterval(aTimerId); aTimerId=null; }
+
+/* ------------------- Utilities & init ------------------- */
+function stopTTT(){ tState=null; tCells.forEach(c=>c.textContent=''); tLine.style.display='none'; }
+
+/* ------------------- MEMORY GAME (namespaced) ------------------- */
+const memBoard = document.getElementById('mem-gameBoard');
+const memScoreDisplay = document.getElementById('mem-score');
+const memLevelDisplay = document.getElementById('mem-level');
+const memResultDisplay = document.getElementById('mem-result');
+const memCanvas = document.getElementById('mem-fireworks');
+const memCtx = memCanvas.getContext ? memCanvas.getContext('2d') : null;
+
+let memLevel = 1;
+let memCards = [];
+let memCardArray = [];
+let memFlipped = [];
+let memMatched = 0;
+const memEmojis = ['🐶','🐱','🐭','🐰','🦊','🐻','🐼','🐨','🐸','🦁','🐯','🐷','🐵','🐔','🦄','🐝'];
+let memParticles = [], memAnimId=null, memSpawn=false;
+
+function initMemory(){
+  // reset visuals and state
+  memResultDisplay.innerText = '';
+  memMatched = 0; memFlipped = []; memScoreDisplay.innerText = memMatched; memLevelDisplay.innerText = memLevel;
+  // choose pairs: level + 3 pairs (max 8)
+  const pairCount = Math.min(memLevel + 3, 8);
+  memCards = memEmojis.slice(0, pairCount);
+  memCardArray = [...memCards, ...memCards];
+  memCardArray.sort(()=>0.5 - Math.random());
+  // grid
+  let cols = 4;
+  let rows = Math.ceil(memCardArray.length/cols);
+  memBoard.style.gridTemplateColumns = `repeat(${cols},70px)`;
+  memBoard.style.gridTemplateRows = `repeat(${rows},100px)`;
+  memBoard.innerHTML = '';
+  // create cards
+  memCardArray.forEach((emoji, idx) => {
+    const c = document.createElement('div');
+    c.className = 'mem-card';
+    c.dataset.emoji = emoji;
+    c.dataset.index = idx;
+    c.innerText = '';
+    c.addEventListener('click', memFlipCard);
+    memBoard.appendChild(c);
+  });
+  // init canvas
+  if(memCtx){ memCanvas.width = innerWidth; memCanvas.height = innerHeight; memCanvas.style.display='none'; memParticles=[]; memSpawn=false; }
+}
+
+function memFlipCard(){
+  if(this.classList.contains('flipped') || memFlipped.length >= 2) return;
+  this.classList.add('flipped');
+  this.innerText = this.dataset.emoji;
+  memFlipped.push(this);
+  if(memFlipped.length === 2) setTimeout(memCheckMatch, 500);
+}
+
+function memCheckMatch(){
+  const [c1, c2] = memFlipped;
+  if(c1.dataset.emoji === c2.dataset.emoji){
+    memMatched++;
+    memScoreDisplay.innerText = memMatched;
+    memCreateFireworks();
+    memDrawFireworks();
+    if(memMatched === Math.min(memLevel + 3, 8)){
+      memLevel++;
+      setTimeout(()=>initMemory(), 1000);
+    }
+  } else {
+    c1.classList.remove('flipped'); c2.classList.remove('flipped');
+    c1.innerText = ''; c2.innerText = '';
+  }
+  memFlipped = [];
+}
+
+function memCreateFireworks(){
+  if(!memCtx) return;
+  memCanvas.style.display='block';
+  for(let i=0;i<30;i++){
+    memParticles.push({
+      x: memCanvas.width/2,
+      y: memCanvas.height/2,
+      vx: (Math.random()-0.5)*6,
+      vy: (Math.random()-1)*6,
+      alpha: 1,
+      color: `hsl(${Math.random()*360},100%,50%)`
+    });
+  }
+  if(!memSpawn) memDrawFireworks();
+}
+
+function memDrawFireworks(){
+  if(!memCtx) return;
+  memSpawn = true;
+  memCtx.clearRect(0,0,memCanvas.width,memCanvas.height);
+  for(let i=memParticles.length-1;i>=0;i--){
+    const p = memParticles[i];
+    memCtx.fillStyle = p.color;
+    memCtx.globalAlpha = p.alpha;
+    memCtx.beginPath();
+    memCtx.arc(p.x,p.y,4,0,Math.PI*2);
+    memCtx.fill();
+    p.x += p.vx; p.y += p.vy; p.alpha -= 0.02;
+    if(p.alpha <= 0) memParticles.splice(i,1);
+  }
+  memCtx.globalAlpha = 1;
+  if(memParticles.length > 0) memAnimId = requestAnimationFrame(memDrawFireworks);
+  else { memCanvas.style.display='none'; memSpawn=false; if(memAnimId){ cancelAnimationFrame(memAnimId); memAnimId=null; } }
+}
+
+function stopMemory(){
+  // cancel any anims, clear intervals
+  if(memAnimId){ cancelAnimationFrame(memAnimId); memAnimId = null; }
+  if(memCtx) memCtx.clearRect(0,0,memCanvas.width,memCanvas.height);
+  memParticles = [];
+}
+
+/* initialize hub (show menu) */
+function initAll(){
+  document.querySelectorAll('main > section, main > #menu').forEach(el=>el.classList.add('hidden'));
+  MENU.classList.remove('hidden'); MENU.classList.add('active');
+  initTTT(); initFW(); // warm init
+}
+initAll();
+
+</script>
+
+</body></html>
